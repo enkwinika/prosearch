@@ -1,0 +1,121 @@
+@model IEnumerable<CareerHub.Models.Invitation>
+@{
+    ViewBag.Title = "My Invitations";
+    var companies = (Dictionary<int, string>)ViewBag.Companies;
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="display-6 fw-bold">Job <span class="text-primary">Invitations</span></h2>
+        <p class="text-muted">Review and respond to companies that want to hire you.</p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="glass-card text-center py-5">
+        <div class="mb-4 text-muted">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-mailbox" viewBox="0 0 16 16">
+                <path d="M4 4a3 3 0 0 0-3 3v6h6V7a3 3 0 0 0-3-3zm0-1h8a4 4 0 0 1 4 4v6a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V7a4 4 0 0 1 4-4zm2.646 1A3.99 3.99 0 0 1 8 7v6h7V7a3 3 0 0 0-3-3H6.646z"/>
+                <path d="M11.793 8.5H9v-1h5.05a.5.5 0 0 0 .474-.342l.335-1.005a.5.5 0 0 0-.473-.653H9v-1h5.05a1.5 1.5 0 0 1 1.422 1.026l.335 1.005A1.5 1.5 0 0 1 14.385 8.5H11.793zM11 7a1 1 0 1 1 2 0 1 1 0 0 1-2 0z"/>
+            </svg>
+        </div>
+        <h5 class="text-muted">No invitations yet.</h5>
+        <p class="small text-muted">Ensure your profile is "Visible" to be discovered by companies.</p>
+        <a href="@Url.Action("MyProfile")" class="btn btn-outline-info mt-3">Check Profile Visibility</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var inv in Model)
+        {
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <h4 class="mb-0 text-info">@(companies.ContainsKey(inv.CompanyId) ? companies[inv.CompanyId] : "Unknown Company")</h4>
+                                <span class="badge @(inv.Status == CareerHub.Models.InvitationStatus.Pending ? "bg-warning" : "bg-success") bg-opacity-10 @(inv.Status == CareerHub.Models.InvitationStatus.Pending ? "text-warning" : "text-success")">
+                                    @inv.Status
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-3">Received on @inv.CreatedAt.ToLongDateString()</p>
+                            
+                            <div class="bg-white p-3 rounded border border-light-subtle mb-3 shadow-sm">
+                                <p class="mb-0 small text-muted italic">"@inv.Message"</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            @if (inv.Status == CareerHub.Models.InvitationStatus.Pending)
+                            {
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-success btn-respond" data-id="@inv.Id" data-status="Accepted">Accept Interest</button>
+                                    <button class="btn btn-outline-danger btn-respond" data-id="@inv.Id" data-status="Declined">Decline</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted small">
+                                    Responded on @(inv.RespondedAt.HasValue ? inv.RespondedAt.Value.ToShortDateString() : "N/A")
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { id = "antiForgeryForm" }))
+{
+    @Html.AntiForgeryToken()
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Toast helper
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
+            $('.btn-respond').click(function () {
+                const invitationId = $(this).data('id');
+                const status = $(this).data('status');
+                const btn = $(this);
+                const token = $('#antiForgeryForm input[name="__RequestVerificationToken"]').val();
+
+                Swal.fire({
+                    title: `${status} Invitation?`,
+                    text: `Are you sure you want to ${status.toLowerCase()} this invitation?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: `Yes, ${status}`,
+                    confirmButtonColor: status === 'Accepted' ? '#198754' : '#dc3545'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Processing...');
+                        $.post('@Url.Action("RespondToInvitation", "Candidate")', {
+                            __RequestVerificationToken: token,
+                            invitationId: invitationId,
+                            status: status
+                        }, function (response) {
+                            if (response.success) {
+                                Toast.fire({ icon: 'success', title: response.message }).then(() => location.reload());
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                                btn.prop('disabled', false).text(status === 'Accepted' ? 'Accept Interest' : 'Decline');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

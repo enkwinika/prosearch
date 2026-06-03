@@ -1,0 +1,71 @@
+@model CareerHub.Models.CompanyRegisterDto
+@{
+    ViewBag.Title = "Partner with ProSearch";
+}
+
+<div class="row justify-content-center min-vh-100 align-items-center animate-fade-in">
+    <div class="col-md-7 col-lg-6">
+        <div class="glass-card shadow-2xl border-0">
+            <div class="text-center mb-5">
+                <div class="d-inline-block p-3 rounded-circle bg-success bg-opacity-10 mb-3">
+                    <i class="bi bi-building-add text-success fs-2"></i>
+                </div>
+                <h2 class="fw-bold h3 mb-2" style="letter-spacing: -1px;">Partner with <span class="text-primary">ProSearch</span></h2>
+                <p class="text-secondary small">Create your business profile to start discovering top-tier talent.</p>
+            </div>
+
+            @using (Html.BeginForm("RegisterCompany", "Auth", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Company Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted small"><i class="bi bi-briefcase"></i></span>
+                            @Html.TextBoxFor(m => m.CompanyName, new { @class = "form-control border-start-0 border-secondary border-opacity-10", placeholder = "e.g. Global Tech Solutions" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.CompanyName, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Business Email</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control border-secondary border-opacity-10", placeholder = "hr@company.com" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Phone Number</label>
+                        @Html.TextBoxFor(m => m.ContactNumber, new { @class = "form-control border-secondary border-opacity-10", placeholder = "+27 12 345 6789" })
+                        @Html.ValidationMessageFor(m => m.ContactNumber, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Contact Person</label>
+                        @Html.TextBoxFor(m => m.ContactName, new { @class = "form-control border-secondary border-opacity-10", placeholder = "Primary Admin Name" })
+                        @Html.ValidationMessageFor(m => m.ContactName, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Set Password</label>
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control border-secondary border-opacity-10", placeholder = "********" })
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <button type="submit" class="btn btn-primary w-100 py-3 shadow-lg text-uppercase fw-bold" style="letter-spacing: 1px;">
+                            Create Business Account <i class="bi bi-check2-circle ms-1"></i>
+                        </button>
+                        <p class="text-center text-muted small mt-3">
+                            <i class="bi bi-info-circle me-1"></i> Account approval typically takes 24-48 hours.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-secondary small">Registering as an individual? <a href="@Url.Action("RegisterCandidate")" class="text-success text-decoration-none fw-bold">Sign up as Talent</a></p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

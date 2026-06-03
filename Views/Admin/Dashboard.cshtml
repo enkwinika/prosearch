@@ -1,0 +1,101 @@
+@model IEnumerable<CareerHub.Models.User>
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="display-5 fw-bold" style="letter-spacing: -1.5px;">Platform <span class="text-primary">Overview</span></h2>
+        <p class="text-muted">Manage users, approvals, and platform health.</p>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <h1 class="display-4 fw-bold text-info">@ViewBag.CandidateCount</h1>
+            <p class="text-muted mb-0">Total Candidates</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center border-primary border-opacity-25">
+            <h1 class="display-4 fw-bold text-primary">@ViewBag.CompanyCount</h1>
+            <p class="text-muted mb-0">Total Companies</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center @(ViewBag.PendingApprovals > 0 ? "border-warning border-opacity-50" : "")">
+            <h1 class="display-4 fw-bold @(ViewBag.PendingApprovals > 0 ? "text-warning" : "text-success")">@ViewBag.PendingApprovals</h1>
+            <p class="text-muted mb-0">Pending Approvals</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">Recent Registrations</h4>
+                <a href="@Url.Action("Users", "Admin")" class="btn btn-outline-light btn-sm">View All Users</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="text-muted small">
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@user.Username</div>
+                                    <small class="text-muted">ID: #@user.Id</small>
+                                </td>
+                                <td>
+                                    <span class="badge @(user.Role == CareerHub.Models.UserRole.Company ? "bg-primary" : "bg-info") bg-opacity-10 @(user.Role == CareerHub.Models.UserRole.Company ? "text-primary" : "text-info")">
+                                        @user.Role
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (user.IsApproved)
+                                    {
+                                        <span class="text-success small"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-warning small"><i class="bi bi-clock me-1"></i> Pending</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.CreatedAt.ToShortDateString()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="glass-card h-100">
+            <h4 class="mb-4">Quick Actions</h4>
+            <div class="d-grid gap-3">
+                <a href="@Url.Action("Companies", "Admin")" class="btn btn-outline-info py-3 text-start d-flex justify-content-between align-items-center">
+                    <span>Manage Companies</span>
+                    <span class="badge bg-info">@ViewBag.PendingApprovals</span>
+                </a>
+                <a href="#" class="btn btn-outline-light py-3 text-start">Manage Candidates</a>
+                <a href="#" class="btn btn-outline-light py-3 text-start">Platform Settings</a>
+                <hr class="my-2 opacity-10">
+                <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 small mb-0">
+                    <strong>Admin Note:</strong> All new company accounts require manual approval before they can access the Discovery Dashboard.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

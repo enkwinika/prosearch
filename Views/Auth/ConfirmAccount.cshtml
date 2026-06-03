@@ -1,0 +1,38 @@
+@model CareerHub.Controllers.SetPasswordViewModel
+@{
+    ViewBag.Title = "Activate Account";
+}
+
+<div class="row justify-content-center min-vh-100 align-items-center">
+    <div class="col-md-5">
+        <div class="glass-card p-5">
+            <div class="text-center mb-5">
+                <h2 class="display-6 fw-bold text-success">Activate Account</h2>
+                <p class="text-muted">Set your password to finalize your profile.</p>
+            </div>
+
+            @using (Html.BeginForm("SetPassword", "Auth", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.UserId)
+                @Html.HiddenFor(m => m.Token)
+
+                <div class="mb-4">
+                    <label class="form-label small text-muted">Choose Password</label>
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "••••••••" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small text-muted">Confirm Password</label>
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "••••••••" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="d-grid gap-2 mt-5">
+                    <button type="submit" class="btn btn-success py-3">Activate & Sign In</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

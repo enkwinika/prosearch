@@ -1,0 +1,19 @@
+@{
+    ViewBag.Title = "Success";
+}
+
+<div class="row justify-content-center min-vh-100 align-items-center">
+    <div class="col-md-6 text-center">
+        <div class="glass-card p-5">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            </div>
+            <h2 class="display-6 fw-bold mb-3">Check Your Inbox</h2>
+            <p class="text-muted fs-5 mb-5">@TempData["Success"]</p>
+
+
+
+            <a href="@Url.Action("Login")" class="btn btn-primary px-5 mt-3">Go to Login</a>
+        </div>
+    </div>
+</div>

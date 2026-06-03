@@ -1,0 +1,234 @@
+@{
+    ViewBag.Title = "ProSearch - Let Top South African Employers Apply to You";
+}
+
+<!-- Hero Section -->
+<div class="position-relative overflow-hidden py-5 mb-5 mt-4">
+    <div class="row align-items-center g-5 animate-fade-in">
+        <div class="col-lg-7">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary fw-bold small mb-4">
+                <span class="d-inline-block p-1 bg-primary rounded-circle animate-pulse"></span>
+                REVERSE RECRUITMENT FOR All talent
+            </div>
+            
+            <h1 class="display-3 fw-extrabold mb-4" style="letter-spacing: -2.5px; line-height: 1.1; color: #0f172a; font-weight: 800;">
+                Stop Applying. <br/>
+                Let Companies <span class="text-primary" style="background: linear-gradient(135deg, #2563eb, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Apply to You.</span>
+            </h1>
+            
+            <p class="lead text-secondary mb-5 fs-5 fw-normal" style="max-width: 600px; line-height: 1.6;">
+                ProSearch turns job hunting upside down. Instead of sending out hundreds of resumes, you simply **upload your CV**, build your career profile, and set your monthly salary expectations. 
+                Verified local employers browse the hub and apply directly to you with pre-vetted salary offers.
+            </p>
+            
+            <!-- High Prominence Action Card for CV Upload -->
+            <div class="glass-card border-primary border-opacity-25 p-4 mb-4 bg-white shadow-md rounded-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary d-none d-sm-block">
+                        <i class="bi bi-cloud-arrow-up-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1 text-dark">Get Headhunted Quicker</h5>
+                        <p class="text-muted small mb-3">Upload your CV to automatically set up your professional profile and allow top local companies to discover you.</p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="@Url.Action("RegisterCandidate", "Auth")" class="btn btn-primary btn-lg px-4 py-2.5 shadow-lg d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-arrow-up"></i>
+                                Register And Upload CV
+                            </a>
+                            <a href="@Url.Action("Login", "Auth")" class="btn btn-outline-secondary btn-lg px-4 py-2.5">
+                                Sign In
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="glass-card p-2 shadow-2xl border-0 overflow-hidden position-relative" style="transform: perspective(1000px) rotateY(-10deg) rotateX(5deg); transition: transform 0.5s ease;">
+                <div class="bg-white rounded-4 overflow-hidden shadow-inner">
+                    <!-- App Mock Header -->
+                    <div class="p-4 bg-light border-bottom d-flex align-items-center justify-content-between">
+                        <div class="d-flex gap-2">
+                            <div class="rounded-circle bg-danger bg-opacity-20" style="width: 12px; height: 12px;"></div>
+                            <div class="rounded-circle bg-warning bg-opacity-20" style="width: 12px; height: 12px;"></div>
+                            <div class="rounded-circle bg-success bg-opacity-20" style="width: 12px; height: 12px;"></div>
+                        </div>
+                        <div class="small text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Discovery Hub Preview</div>
+                    </div>
+                    <!-- Candidate Showcase mockup -->
+                    <div class="p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                                    <i class="bi bi-person-check-fill text-primary fs-3"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Senior Full Stack Engineer</div>
+                                    <div class="text-muted small">8 Years Experience &bull; Remote</div>
+                                </div>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5 rounded-pill">98% Match</span>
+                        </div>
+                        
+                        <div class="space-y-3 mb-4">
+                            <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i> CV Status</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded">Uploaded & Active</span>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-muted"><i class="bi bi-tags-fill text-primary me-1"></i> Expected Salary</span>
+                                <span class="fw-bold text-dark">R85,000 /mo</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Overlay simulating Employer Invitation -->
+                        <div class="p-3 rounded-3 border border-warning border-opacity-25 bg-warning bg-opacity-10">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-mailbox2 text-warning fs-4"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-warning-emphasis" style="color: #664d03 !important;">New Interview Offer Received!</h6>
+                                    <p class="small text-muted mb-0">TechCorp Solutions offered a starting package of <b>R90,000 /mo</b>.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary w-100 mt-4 py-3 disabled" style="opacity: 0.85;">Profile Active in Discovery Hub</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Steps Grid: How it Works for Candidates -->
+<section class="py-5 border-top border-light">
+    <div class="text-center mb-5 max-w-xl mx-auto">
+        <h2 class="display-6 fw-bold mb-3">How ProSearch Works for You</h2>
+        <p class="text-muted fs-5">A 3-step recruitment pipeline built to put you in control.</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="glass-card h-100 p-4 border-0 position-relative hover-lift">
+                <div class="step-badge position-absolute top-0 end-0 m-4 fs-1 fw-bold text-primary opacity-10">01</div>
+                <div class="icon-box bg-primary bg-opacity-10 text-primary mb-4 rounded-4">
+                    <i class="bi bi-file-earmark-pdf-fill fs-2"></i>
+                </div>
+                <h4 class="fw-bold mb-3 text-dark">1. Upload Your CV</h4>
+                <p class="text-muted mb-0">
+                    Create your free account and upload your existing CV. Our system auto-generates your qualifications, professional experience, and skills list in seconds.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card h-100 p-4 border-0 position-relative hover-lift">
+                <div class="step-badge position-absolute top-0 end-0 m-4 fs-1 fw-bold text-success opacity-10">02</div>
+                <div class="icon-box bg-success bg-opacity-10 text-success mb-4 rounded-4">
+                    <i class="bi bi-sliders fs-2"></i>
+                </div>
+                <h4 class="fw-bold mb-3 text-dark">2. Set Your Salary Terms</h4>
+                <p class="text-muted mb-0">
+                    Specify your minimum monthly salary expectation, preferred working model (Remote, Hybrid, or On-site), notice period, and active skills.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card h-100 p-4 border-0 position-relative hover-lift">
+                <div class="step-badge position-absolute top-0 end-0 m-4 fs-1 fw-bold text-warning opacity-10">03</div>
+                <div class="icon-box bg-warning bg-opacity-10 text-warning mb-4 rounded-4">
+                    <i class="bi bi-envelope-check-fill fs-2"></i>
+                </div>
+                <h4 class="fw-bold mb-3 text-dark">3. Receive Vetted Pitches</h4>
+                <p class="text-muted mb-0">
+                    Your profile joins the **Discovery Hub**. Verified local companies search the database and apply directly to you with interview offers and salary package terms.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values Proposition: Safe, Premium and Vetted -->
+<section class="py-5 border-top border-light bg-light bg-opacity-40 rounded-4 my-5 p-4 p-md-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <h2 class="display-6 fw-bold mb-4" style="letter-spacing: -1.5px;">Designed for the Modern Professional</h2>
+            <p class="text-muted mb-4">
+                We believe tech professionals shouldn't spend hours writing cover letters and submitting applications to corporate black holes. ProSearch is built to respect your time, expertise, and career aspirations.
+            </p>
+            
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="text-success fs-4"><i class="bi bi-shield-check"></i></div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">100% Manually Vetted Local Employers</h6>
+                        <p class="small text-muted mb-0">No recruiters, no third-party spam. Only legitimate, verified South African companies can view the hub and invite you.</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="text-primary fs-4"><i class="bi bi-lock-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Privacy & Anonymous Browsing</h6>
+                        <p class="small text-muted mb-0">You're in control. Toggle your Discovery Hub visibility status at any time, allowing you to browse or get discovered safely.</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="text-warning fs-4"><i class="bi bi-cash-stack"></i></div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Upfront Salary Transparency</h6>
+                        <p class="small text-muted mb-0">Say goodbye to wasting time in multi-stage interviews only to receive lowball offers. Companies see your terms immediately.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <!-- Dynamic Conversion Card -->
+            <div class="glass-card border-0 bg-white shadow-xl p-5 text-center position-relative overflow-hidden">
+                <div class="position-absolute top-0 start-50 translate-middle-x p-1 bg-primary rounded-bottom-4 shadow-sm text-white px-4 fw-bold small text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">
+                    Talent Registration
+                </div>
+                <h4 class="fw-bold text-dark mb-3 mt-2">Ready to let your next job find you?</h4>
+                <p class="text-muted mb-4">Create your account for free, upload your CV, and go live today in the South African Discovery Hub.</p>
+                <div class="d-grid gap-3">
+                    <a href="@Url.Action("RegisterCandidate", "Auth")" class="btn btn-primary btn-lg py-3 shadow-lg d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-cloud-arrow-up-fill"></i> Upload CV & Join Free
+                    </a>
+                    <a href="@Url.Action("RegisterCompany", "Auth")" class="btn btn-outline-primary py-3">
+                        For Verified Employers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .icon-box {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .hover-lift {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg) !important;
+        border-color: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    @@keyframes pulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+</style>

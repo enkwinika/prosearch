@@ -1,0 +1,66 @@
+@{
+    ViewBag.Title = "Contact Us - ProSearch";
+}
+
+<div class="row justify-content-center my-5 animate-fade-in">
+    <div class="col-lg-8 col-xl-7">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary p-3 rounded-circle mb-3 shadow-sm" style="width: 72px; height: 72px;">
+                <i class="bi bi-envelope-open-fill fs-2"></i>
+            </div>
+            <h2 class="display-5 fw-bold text-dark mb-2" style="letter-spacing: -1.5px;">Get in Touch</h2>
+            <p class="text-muted fs-5">Have a question or need assistance? Send a message to the admin team.</p>
+        </div>
+
+        <div class="glass-card shadow-xl border-0 p-5 bg-white rounded-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 start-0 w-100 bg-primary" style="height: 6px;"></div>
+
+            @using (Html.BeginForm("Contact", "Home", FormMethod.Post, new { id = "contactForm", @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label small text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted"><i class="bi bi-person"></i></span>
+                            <input type="text" id="name" name="name" class="form-control border-start-0 border-secondary border-opacity-10" placeholder="e.g. John Doe" required />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label small text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="email" name="email" class="form-control border-start-0 border-secondary border-opacity-10" placeholder="e.g. john@example.com" required />
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="subject" class="form-label small text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Subject</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted"><i class="bi bi-chat-left-text"></i></span>
+                            <input type="text" id="subject" name="subject" class="form-control border-start-0 border-secondary border-opacity-10" placeholder="How can we help you?" required />
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="message" class="form-label small text-muted fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Your Message</label>
+                        <textarea id="message" name="message" class="form-control border-secondary border-opacity-10" rows="6" placeholder="Write details of your query here..." required></textarea>
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3 shadow-lg fw-bold d-flex align-items-center justify-content-center gap-2 transition-up">
+                            <i class="bi bi-send-fill"></i> Send Message to Admin
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-up { transition: all 0.3s ease; }
+    .transition-up:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3); }
+</style>

@@ -1,0 +1,198 @@
+@model IEnumerable<CareerHub.Controllers.CandidateSearchResultViewModel>
+@{
+    ViewBag.Title = "Talent Discovery";
+    var search = (CareerHub.Models.SearchRequest)ViewBag.SearchRequest;
+}
+
+<div class="row">
+    <!-- Filters Sidebar -->
+    <div class="col-lg-3 mb-4">
+        <div class="glass-card">
+            <h5 class="mb-4">Discovery Filters</h5>
+            @using (Html.BeginForm("Discovery", "Company", FormMethod.Get))
+            {
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Keywords / Skills</label>
+                    <input type="text" name="RequiredSkills" class="form-control" placeholder="e.g. .NET, React" value="@(string.Join(", ", search.RequiredSkills))" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Location</label>
+                    <input type="text" name="PreferredLocation" class="form-control" placeholder="Anywhere" value="@search.PreferredLocation" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Min Experience (Years)</label>
+                    <input type="number" name="MinExperienceYears" class="form-control" value="@search.MinExperienceYears" />
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="RemoteOnly" id="remoteSwitch" @(search.RemoteOnly ? "checked" : "")>
+                        <label class="form-check-label small" for="remoteSwitch">Remote Only</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                <a href="@Url.Action("Discovery")" class="btn btn-link w-100 text-muted small text-decoration-none mt-2">Clear All</a>
+            }
+        </div>
+    </div>
+
+    <!-- Candidate List -->
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="mb-0">Top Matches</h2>
+                <p class="text-muted small mb-0">Found @Model.Count() professional candidates</p>
+            </div>
+            <div class="text-end">
+                <span class="small text-muted">Sort by: <b>Relevance</b></span>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="glass-card text-center py-5">
+                <h5 class="text-muted">No candidates found matching your criteria.</h5>
+                <p class="small text-muted">Try broadening your search filters.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <div class="glass-card mb-3 p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <h4 class="mb-0">@item.Candidate.FirstName @item.Candidate.LastName</h4>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">@item.MatchScore% Match</span>
+                            </div>
+                            <div class="mb-3">
+                                <p class="text-info small mb-1">
+                                    <i class="bi bi-briefcase me-1"></i>@item.Candidate.Industry &bull; 
+                                    <i class="bi bi-geo-alt me-1"></i>@item.Candidate.Location
+                                </p>
+                                <p class="text-primary small mb-1 fw-bold">
+                                    <i class="bi bi-clock-history me-1"></i>@item.Candidate.ExperienceYears Years Experience
+                                </p>
+                                <div class="d-flex flex-column gap-1">
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-envelope me-1"></i>@item.Candidate.Email
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-telephone me-1"></i>@item.ContactNumber
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                @foreach (var skill in item.Candidate.SkillList)
+                                {
+                                    <span class="badge bg-secondary bg-opacity-25 text-white me-1">@skill</span>
+                                }
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p class="text-muted small mb-2 line-clamp-2">
+                                    @(string.IsNullOrEmpty(item.Candidate.Education) ? "No education details provided." : item.Candidate.Education)
+                                </p>
+                            </div>
+
+                            @if (item.Documents.Any())
+                            {
+                                <div class="mt-3">
+                                    <label class="text-muted small d-block mb-2 fw-bold">Supporting Documents</label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var doc in item.Documents)
+                                        {
+                                            <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-light border-0 py-1 px-2 d-flex align-items-center gap-2 rounded-3 shadow-sm transition-hover">
+                                                @if (doc.DocumentType == "CV") { <i class="bi bi-file-earmark-person text-primary"></i> }
+                                                else if (doc.DocumentType == "Portfolio") { <i class="bi bi-briefcase text-success"></i> }
+                                                else { <i class="bi bi-file-earmark-text text-info"></i> }
+                                                <span style="font-size: 0.7rem;">@doc.DocumentName</span>
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0 border-start border-white border-opacity-10 ps-md-4">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Expected Salary</small>
+                                <span class="fw-bold">@item.Candidate.SalaryExpectationMin.ToString("C0") - @item.Candidate.SalaryExpectationMax.ToString("C0")</span>
+                            </div>
+                            <button class="btn btn-primary w-100 mb-2 btn-invite" data-id="@item.Candidate.Id" data-name="@item.Candidate.FirstName @item.Candidate.LastName">Send Message</button>
+                            @if (!string.IsNullOrEmpty(item.Candidate.CVPath))
+                            {
+                                <a href="@item.Candidate.CVPath" target="_blank" class="btn btn-outline-light btn-sm w-100">View Primary CV</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Invitation Modal -->
+<div class="modal fade" id="inviteModal" tabindex="-1">
+    @Html.AntiForgeryToken()
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white border-light shadow-lg rounded-4">
+            <div class="modal-header border-light">
+                <h5 class="modal-title fw-bold">Invite <span id="candidateName" class="text-primary"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label small text-muted">Message to Candidate</label>
+                <textarea id="inviteMessage" class="form-control" rows="4" placeholder="Personalize your invitation message..."></textarea>
+            </div>
+            <div class="modal-footer border-light">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="sendInvite" class="btn btn-primary px-4">Send Invitation</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let selectedCandidateId = 0;
+
+            $('.btn-invite').click(function () {
+                selectedCandidateId = $(this).data('id');
+                $('#candidateName').text($(this).data('name'));
+                $('#inviteModal').modal('show');
+            });
+
+            $('#sendInvite').click(function () {
+                const message = $('#inviteMessage').val();
+                const btn = $(this);
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Sending...');
+                
+                $.post('@Url.Action("Invite", "Company")', {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    candidateId: selectedCandidateId,
+                    message: message
+                }, function (response) {
+                    btn.prop('disabled', false).text('Send Invitation');
+                    if (response.success) {
+                        $('#inviteModal').modal('hide');
+                        $('#inviteMessage').val('');
+                        Swal.fire({
+                            title: 'Sent!',
+                            text: response.message,
+                            icon: 'success',
+                            confirmButtonColor: '#2563eb'
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}

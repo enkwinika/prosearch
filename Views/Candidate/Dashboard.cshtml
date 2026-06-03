@@ -1,0 +1,170 @@
+@model CareerHub.Models.Candidate
+@{
+    ViewBag.Title = "Candidate Dashboard";
+}
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4 h-100 transition-up">
+            <div class="icon-circle bg-primary bg-opacity-10 mb-3 mx-auto">
+                <i class="bi bi-eye-fill text-primary fs-2"></i>
+            </div>
+            <h2 class="fw-bold mb-1">@Model.ProfileViews</h2>
+            <p class="text-muted small text-uppercase fw-bold ls-1 mb-0">Profile Views</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4 h-100 transition-up">
+            <div class="icon-circle bg-success bg-opacity-10 mb-3 mx-auto">
+                <i class="bi bi-envelope-open-heart-fill text-success fs-2"></i>
+            </div>
+            <h2 class="fw-bold mb-1">@ViewBag.InvitationCount</h2>
+            <p class="text-muted small text-uppercase fw-bold ls-1 mb-0">Active Invitations</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4 h-100 transition-up">
+            <div class="icon-circle bg-info bg-opacity-10 mb-3 mx-auto">
+                <i class="bi bi-file-earmark-check-fill text-info fs-2"></i>
+            </div>
+            <h2 class="fw-bold mb-1">@ViewBag.DocumentCount</h2>
+            <p class="text-muted small text-uppercase fw-bold ls-1 mb-0">Stored Documents</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card mb-5 p-4 border-primary border-opacity-25 shadow-lg">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Profile Completion</h5>
+            <p class="text-muted small mb-0">Complete your profile to increase your visibility to employers.</p>
+        </div>
+        <span class="h4 fw-bold text-primary mb-0">@ViewBag.ProfileCompletion%</span>
+    </div>
+
+    @if (ViewBag.IncompleteItems != null && ((System.Collections.Generic.List<string>)ViewBag.IncompleteItems).Any())
+    {
+        <div class="mt-4 p-4 rounded-4 border border-warning border-opacity-25 shadow-sm" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.05) 0%, rgba(255, 193, 7, 0.1) 100%);">
+            <h6 class="fw-bold text-warning mb-3">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Outstanding Items
+            </h6>
+            <div class="row g-2">
+                @foreach (var item in (System.Collections.Generic.List<string>)ViewBag.IncompleteItems)
+                {
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center small text-muted">
+                            <i class="bi bi-circle me-2 text-warning" style="font-size: 0.5rem;"></i>
+                            @item
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="mt-3">
+                <a href="@Url.Action("MyProfile", "Candidate")" class="btn btn-sm btn-warning text-white rounded-pill px-3">Update Now</a>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Profile Summary</h5>
+                <a href="@Url.Action("MyProfile", "Candidate")" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="text-muted small d-block">Full Name</label>
+                    <span class="fw-bold">@Model.FirstName @Model.LastName</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted small d-block">Industry</label>
+                    <span class="fw-bold">@(string.IsNullOrEmpty(Model.Industry) ? "Not specified" : Model.Industry)</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted small d-block">Experience</label>
+                    <span class="fw-bold">@Model.ExperienceYears Years</span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="text-muted small d-block">Visibility</label>
+                    <span class="badge @(Model.IsVisible ? "bg-success" : "bg-secondary") rounded-pill">
+                        @(Model.IsVisible ? "Visible to Companies" : "Hidden")
+                    </span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <label class="text-muted small d-block mb-2">Key Skills</label>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.SkillList.Any())
+                    {
+                        foreach (var skill in Model.SkillList)
+                        {
+                            <span class="badge bg-light text-primary border border-primary border-opacity-10 px-3 py-2">@skill</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small italic">Add skills to attract more employers!</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="glass-card">
+            <h5 class="fw-bold mb-4">Quick Actions</h5>
+            <div class="d-grid gap-3">
+                <a href="@Url.Action("Documents", "Candidate")" class="btn btn-light text-start p-3 border-0 rounded-4 shadow-sm transition-hover">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-2 rounded-3 me-3">
+                            <i class="bi bi-cloud-upload text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Upload Documents</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Add CV or Certificates</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="@Url.Action("Invitations", "Candidate")" class="btn btn-light text-start p-3 border-0 rounded-4 shadow-sm transition-hover">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 p-2 rounded-3 me-3">
+                            <i class="bi bi-envelope-paper text-success"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Check Invitations</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">View job offers</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ls-1 { letter-spacing: 0.5px; }
+    .transition-up { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-up:hover { 
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1) !important;
+    }
+    .transition-hover { transition: all 0.2s ease; }
+    .transition-hover:hover {
+        background-color: #fff !important;
+        transform: scale(1.02);
+        box-shadow: 0 8px 16px -4px rgba(0,0,0,0.1) !important;
+    }
+
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+</style>

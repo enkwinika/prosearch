@@ -1,0 +1,63 @@
+@model CareerHub.Models.CandidateRegisterDto
+@{
+    ViewBag.Title = "Join ProSearch as Talent";
+}
+
+<div class="row justify-content-center min-vh-100 align-items-center animate-fade-in">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card shadow-2xl border-0">
+            <div class="text-center mb-5">
+                <div class="d-inline-block p-3 rounded-circle bg-primary bg-opacity-10 mb-3">
+                    <i class="bi bi-person-plus-fill text-primary fs-2"></i>
+                </div>
+                <h2 class="fw-bold h3 mb-2" style="letter-spacing: -1px;">Join as <span class="text-primary">Talent</span></h2>
+                <p class="text-secondary small">Start your journey to being discovered by top companies.</p>
+            </div>
+
+            @using (Html.BeginForm("RegisterCandidate", "Auth", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">First Name</label>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "John" })
+                        @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Surname</label>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Doe" })
+                        @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted small"><i class="bi bi-envelope"></i></span>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control border-start-0 border-secondary border-opacity-10", placeholder = "john.doe@example.com" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small mt-1 d-block" })
+                </div>
+
+                <div class="mb-5">
+                    <label class="form-label small fw-bold text-muted text-uppercase" style="letter-spacing: 0.5px;">Contact Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted small"><i class="bi bi-phone"></i></span>
+                        @Html.TextBoxFor(m => m.ContactNumber, new { @class = "form-control border-start-0 border-secondary border-opacity-10", placeholder = "+27 81 234 5678" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.ContactNumber, "", new { @class = "text-danger small mt-1 d-block" })
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 shadow-lg text-uppercase fw-bold" style="letter-spacing: 1px;">
+                    Send Activation Link <i class="bi bi-magic ms-1"></i>
+                </button>
+
+                <div class="text-center mt-5">
+                    <p class="text-secondary small mb-0">Already have a profile?</p>
+                    <a href="@Url.Action("Login")" class="text-primary text-decoration-none small fw-bold">Sign In instead</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

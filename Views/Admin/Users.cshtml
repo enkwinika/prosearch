@@ -1,0 +1,93 @@
+@model IEnumerable<CareerHub.Models.User>
+@{
+    ViewBag.Title = "Manage Talent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="display-5 fw-bold" style="letter-spacing: -1.5px;">Talent <span class="text-primary">Management</span></h2>
+                <p class="text-muted">Overview of all registered candidates on the platform.</p>
+            </div>
+            <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="table-responsive" style="overflow: visible;">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4">Candidate Username</th>
+                    <th>Status</th>
+                    <th>Registration Date</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">No candidates found.</td>
+                    </tr>
+                }
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold">@user.Username</div>
+                            <small class="text-muted">Account ID: #@user.Id</small>
+                        </td>
+                        <td>
+                            @if (user.IsBlocked)
+                            {
+                                <span class="badge bg-danger rounded-pill px-3">Blocked</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 border border-success-subtle">Active</span>
+                            }
+                        </td>
+                        <td class="text-muted small">@user.CreatedAt.ToString("D")</td>
+                        <td class="text-end pe-4">
+                            @if (user.IsBlocked)
+                            {
+                                <button class="btn btn-sm btn-outline-warning block-btn" data-id="@user.Id" data-block="false">Unblock</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-outline-danger block-btn" data-id="@user.Id" data-block="true">Block Access</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.block-btn').click(function() {
+                const userId = $(this).data('id');
+                const block = $(this).data('block');
+                const action = block ? 'block' : 'unblock';
+                
+                if (confirm(`Are you sure you want to ${action} this candidate?`)) {
+                    $.post('@Url.Action("BlockUser", "Admin")', { 
+                        userId: userId, 
+                        block: block,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() 
+                    }, function(response) {
+                        if (response.success) location.reload();
+                        else alert(response.message);
+                    });
+                }
+            });
+        });
+    </script>
+}

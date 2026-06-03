@@ -1,0 +1,68 @@
+@model CareerHub.Models.Company
+@{
+    ViewBag.Title = "Company Profile";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <strong>Success!</strong> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="glass-card">
+            <div class="d-flex align-items-center gap-4 mb-5 pb-4 border-bottom border-white border-opacity-10">
+                <div class="rounded bg-primary bg-opacity-25 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; border: 2px solid var(--accent-color);">
+                    <span class="h2 text-white mb-0">@Model.Name.Substring(0, 1)</span>
+                </div>
+                <div>
+                    <h2 class="mb-1">@Model.Name</h2>
+                    <p class="text-muted mb-0">Manage your organization's presence on ProSearch.</p>
+                </div>
+            </div>
+
+            @using (Html.BeginForm("UpdateProfile", "Company", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Id)
+
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <label class="form-label">Company Name</label>
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control bg-dark text-white border-secondary fs-5 py-2" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Industry</label>
+                        @Html.TextBoxFor(m => m.Industry, new { @class = "form-control bg-dark text-white border-secondary", placeholder = "e.g. Technology, Finance" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Location</label>
+                        @Html.TextBoxFor(m => m.Location, new { @class = "form-control bg-dark text-white border-secondary", placeholder = "e.g. Johannesburg, ZA" })
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Website URL</label>
+                        @Html.TextBoxFor(m => m.Website, new { @class = "form-control bg-dark text-white border-secondary", placeholder = "https://company.com" })
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Company Description</label>
+                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control bg-dark text-white border-secondary", rows = 5, placeholder = "Tell candidates about your mission, culture, and what it's like to work at your company..." })
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary px-5 py-3">Save Company Details</button>
+                            <a href="@Url.Action("Discovery")" class="btn btn-outline-light px-4 py-3">View Discovery Hub</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@model IEnumerable<CareerHub.Models.Invitation>
+@{
+    ViewBag.Title = "Company Dashboard";
+    var candidateNames = (Dictionary<int, string>)ViewBag.RecentCandidates;
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="display-5 fw-bold" style="letter-spacing: -1.5px;">Hiring <span class="text-primary">Dashboard</span></h2>
+        <p class="text-muted">Track your talent discovery progress and interview requests.</p>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <h1 class="display-4 fw-bold text-info">@ViewBag.TotalSent</h1>
+            <p class="text-muted mb-0">Invitations Sent</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center">
+            <h1 class="display-4 fw-bold text-warning">@ViewBag.Pending</h1>
+            <p class="text-muted mb-0">Pending Responses</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card text-center border-success border-opacity-25">
+            <h1 class="display-4 fw-bold text-success">@ViewBag.Accepted</h1>
+            <p class="text-muted mb-0">Accepted Interviews</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Activity -->
+    <div class="col-lg-8 mb-4">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">Recent Invitations</h4>
+                <a href="@Url.Action("Discovery")" class="btn btn-outline-info btn-sm">Find More Talent</a>
+            </div>
+            
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted">You haven't sent any invitations yet.</p>
+                    <a href="@Url.Action("Discovery")" class="btn btn-primary mt-2">Start Discovering</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="text-muted small">
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Status</th>
+                                <th>Sent Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var inv in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@(candidateNames.ContainsKey(inv.CandidateId) ? candidateNames[inv.CandidateId] : "Unknown Candidate")</div>
+                                        <small class="text-muted">ID: #@inv.CandidateId</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(inv.Status == CareerHub.Models.InvitationStatus.Pending ? "bg-warning" : (inv.Status == CareerHub.Models.InvitationStatus.Accepted ? "bg-success" : "bg-danger")) bg-opacity-10 @(inv.Status == CareerHub.Models.InvitationStatus.Pending ? "text-warning" : (inv.Status == CareerHub.Models.InvitationStatus.Accepted ? "text-success" : "text-danger"))">
+                                            @inv.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-muted small">@inv.CreatedAt.ToShortDateString()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="glass-card h-100">
+            <h4 class="mb-4">Quick Links</h4>
+            <div class="d-grid gap-3">
+                <a href="@Url.Action("Discovery")" class="btn btn-outline-primary py-3 text-start d-flex justify-content-between align-items-center">
+                    <span>Talent Discovery Hub</span>
+                    <i class="bi bi-search"></i>
+                </a>
+                <a href="@Url.Action("MyCompany")" class="btn btn-outline-light py-3 text-start d-flex justify-content-between align-items-center">
+                    <span>Manage Company Profile</span>
+                    <i class="bi bi-building"></i>
+                </a>
+                <hr class="my-2 opacity-10">
+                <div class="bg-primary bg-opacity-10 p-3 rounded border border-primary border-opacity-25">
+                    <h6 class="text-primary mb-2">Hiring Tip</h6>
+                    <p class="small text-muted mb-0">Candidates with a "Match Score" above 80% are 3x more likely to accept your invitation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+@model CareerHub.Models.Company
+@{
+    ViewBag.Title = "My Company Profile";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="display-5 fw-bold" style="letter-spacing: -1.5px;">Company <span class="text-primary">Profile</span></h2>
+        <p class="text-muted">Manage your organization's presence on ProSearch.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="glass-card text-center">
+            <div class="mb-4">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                    <i class="bi bi-building fs-1"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold">@Model.Name</h3>
+            <p class="text-muted"><i class="bi bi-geo-alt me-1"></i> @Model.Location</p>
+            <hr class="my-4 opacity-10">
+            <div class="text-start">
+                <p class="small text-muted mb-1">Industry</p>
+                <p class="fw-bold mb-3">@Model.Industry</p>
+                <p class="small text-muted mb-1">Contact Person</p>
+                <p class="fw-bold mb-3">@Model.ContactPerson</p>
+                <p class="small text-muted mb-1">Phone Number</p>
+                <p class="fw-bold mb-3">@ViewBag.ContactNumber</p>
+                <p class="small text-muted mb-1">Contact Email</p>
+                <p class="fw-bold mb-0">@Model.ContactEmail</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <h4 class="fw-bold mb-4">Organization Details</h4>
+            <form action="@Url.Action("UpdateProfile", "Company")" method="post">
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Id)
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Company Name</label>
+                        <input type="text" name="Name" class="form-control" value="@Model.Name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Industry</label>
+                        <input type="text" name="Industry" class="form-control" value="@Model.Industry" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Contact Person</label>
+                        <input type="text" name="ContactPerson" class="form-control" value="@Model.ContactPerson" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Phone Number</label>
+                        <input type="text" name="ContactNumber" class="form-control" value="@ViewBag.ContactNumber" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Location</label>
+                        <input type="text" name="Location" class="form-control" value="@Model.Location" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Contact Email</label>
+                        <input type="email" name="ContactEmail" class="form-control" value="@Model.ContactEmail" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Website</label>
+                        <input type="text" name="Website" class="form-control" value="@Model.Website">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Description / About</label>
+                        <textarea name="Description" class="form-control" rows="4">@Model.Description</textarea>
+                    </div>
+                    <div class="col-12 text-end mt-4">
+                        <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

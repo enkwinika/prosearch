@@ -1,0 +1,1007 @@
+@model CareerHub.Models.Candidate
+@{
+    ViewBag.Title = "My Career Profile";
+    
+    var industries = new List<string> { "Software Development", "Data Science", "Design & Creative", "Marketing", "Finance", "Healthcare", "Engineering", "Sales", "Customer Support" };
+    var experienceLevels = new List<SelectListItem> {
+        new SelectListItem { Text = "Junior (0-2 years)", Value = "1" },
+        new SelectListItem { Text = "Intermediate (3-5 years)", Value = "4" },
+        new SelectListItem { Text = "Senior (6-10 years)", Value = "8" },
+        new SelectListItem { Text = "Expert (10+ years)", Value = "12" }
+    };
+    var educationLevels = new List<string> { "High School", "Diploma", "Bachelor's Degree", "Master's Degree", "PhD / Doctorate", "Self-Taught / Certifications" };
+}
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <!-- Profile Summary Card -->
+        <div class="glass-card text-center h-100 shadow-sm border-0">
+            <div class="position-relative mb-4">
+                <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 120px; height: 120px; border: 4px solid #fff;">
+                    <span class="display-4 text-primary fw-bold">@(string.IsNullOrEmpty(Model.FirstName) ? "?" : Model.FirstName.Substring(0, 1))</span>
+                </div>
+                @if (Model.IsVisible)
+                {
+                    <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-4 border-white p-2" style="transform: translate(-30%, -30%);">Visible</span>
+                }
+            </div>
+            <h3 class="mb-1 fw-bold">@Model.FirstName @Model.LastName</h3>
+            <p class="text-muted small mb-4">@Model.Industry | @Model.Location</p>
+            
+            <div class="d-grid gap-2 px-3">
+                <button id="btnViewPublic" class="btn btn-primary py-2 rounded-3 fw-bold">View Public Profile</button>
+            </div>
+
+            <hr class="my-4 border-light opacity-50">
+            
+            <div class="text-start px-3">
+                <div class="mb-3">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Expected Salary</small>
+                    <span class="fw-bold fs-5 text-primary">@Model.SalaryExpectationMin.ToString("C0") - @Model.SalaryExpectationMax.ToString("C0")</span>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Contact Number</small>
+                    <span class="fw-bold text-primary">@(string.IsNullOrEmpty(Model.ContactNumber) ? "Not set" : Model.ContactNumber)</span>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Availability</small>
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mt-1">@Model.Availability.ToString()</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        <div class="glass-card shadow-sm border-0">
+            <h4 class="fw-bold mb-4">Profile Settings</h4>
+            
+            @using (Html.BeginForm("Update", "Candidate", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Id)
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">First Name</label>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Surname</label>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Email Address</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Location</label>
+                        @Html.TextBoxFor(m => m.Location, new { @class = "form-control", placeholder = "e.g. Cape Town, ZA" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Contact Number</label>
+                        @Html.TextBoxFor(m => m.ContactNumber, new { @class = "form-control", placeholder = "e.g. +27 81 234 5678" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Industry</label>
+                        @Html.DropDownListFor(m => m.Industry, industries.Select(i => new SelectListItem { Text = i, Value = i }), "Select Industry", new { @class = "form-select" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted fw-bold">Years of Experience</label>
+                        @Html.DropDownListFor(m => m.ExperienceYears, experienceLevels, "Select Experience", new { @class = "form-select" })
+                    </div>
+
+                    <!-- Professional Skills Card -->
+                    <div class="col-md-12">
+                        <div class="card border border-light shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-dark"><i class="bi bi-tools fs-4"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Professional Skills</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Your technical capabilities and expertise.</p>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Skill Name</label>
+                                    <input type="text" id="skillNameInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. C# / ASP.NET MVC" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">Proficiency Level</label>
+                                    <select id="skillLevelInput" class="form-select px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" style="font-size: 0.9rem;">
+                                        <option value="Beginner">Beginner</option>
+                                        <option value="Intermediate" selected>Intermediate</option>
+                                        <option value="Expert">Expert</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">Years of Experience</label>
+                                    <input type="number" id="skillYearsInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. 3" min="1" max="50" style="font-size: 0.9rem;" />
+                                </div>
+                            </div>
+                            
+                            <div class="text-start mb-4">
+                                <button type="button" id="btnAddSkill" class="btn btn-white border border-light-subtle px-4 py-2.5 small fw-bold text-dark rounded-3 d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem; border-color: rgba(226, 232, 240, 0.9) !important; background-color: #ffffff;">
+                                    <i class="bi bi-plus fs-5"></i> Add skill
+                                </button>
+                            </div>
+
+                            <!-- Dynamic Skills list -->
+                            <div id="SkillListContainer" class="d-flex flex-column gap-2 mb-2">
+                                <!-- Cards will be rendered here -->
+                            </div>
+                            @Html.HiddenFor(m => m.Skills, new { id = "SkillsHidden" })
+                        </div>
+                    </div>
+
+                    <!-- Qualifications Card -->
+                    <div class="col-md-12">
+                        <div class="card border border-light shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-dark"><i class="bi bi-mortarboard fs-4"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Qualifications</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Degrees, certifications and courses.</p>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Degree / Certification</label>
+                                    <input type="text" id="eduDegree" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="BSc Computer Science" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Institution</label>
+                                    <input type="text" id="eduInstitution" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="University of..." style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Year</label>
+                                    <input type="text" id="eduYear" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="2022" style="font-size: 0.9rem;" />
+                                </div>
+                            </div>
+                            
+                            <div class="text-start mb-4">
+                                <button type="button" id="btnAddEdu" class="btn btn-white border border-light-subtle px-4 py-2.5 small fw-bold text-dark rounded-3 d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem; border-color: rgba(226, 232, 240, 0.9) !important; background-color: #ffffff;">
+                                    <i class="bi bi-plus fs-5"></i> Add qualification
+                                </button>
+                            </div>
+
+                            <!-- Dynamic Qualifications list -->
+                            <div id="EduListContainer" class="d-flex flex-column gap-2 mb-2">
+                                <!-- Cards will be rendered here -->
+                            </div>
+                            @Html.HiddenFor(m => m.Education, new { id = "EduHidden" })
+                        </div>
+                    </div>
+
+                    <!-- Work Experience Card -->
+                    <div class="col-md-12">
+                        <div class="card border border-light shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-dark"><i class="bi bi-briefcase fs-4"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Work Experience</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Your most recent and relevant roles.</p>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Role</label>
+                                    <input type="text" id="workRole" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="Product Manager" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Company</label>
+                                    <input type="text" id="workCompany" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="Acme Inc." style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Start</label>
+                                    <input type="text" id="workStart" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="Jan 2021" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">End</label>
+                                    <input type="text" id="workEnd" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="Present" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold text-dark mb-1">Description</label>
+                                    <textarea id="workDescription" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="Key responsibilities and achievements..." rows="3" style="font-size: 0.9rem;"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="text-start mb-4">
+                                <button type="button" id="btnAddWork" class="btn btn-white border border-light-subtle px-4 py-2.5 small fw-bold text-dark rounded-3 d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem; border-color: rgba(226, 232, 240, 0.9) !important; background-color: #ffffff;">
+                                    <i class="bi bi-plus fs-5"></i> Add experience
+                                </button>
+                            </div>
+
+                            <!-- Dynamic Work Experience list -->
+                            <div id="WorkListContainer" class="d-flex flex-column gap-2 mb-2">
+                                <!-- Cards will be rendered here -->
+                            </div>
+                            @Html.HiddenFor(m => m.WorkExperience, new { id = "WorkExperienceHidden" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small text-muted fw-bold">Min Salary (Monthly)</label>
+                        <input type="number" name="SalaryExpectationMin" class="form-control" step="500" value="@Model.SalaryExpectationMin.ToString("F0")" />
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label small text-muted fw-bold">Max Salary (Monthly)</label>
+                        <input type="number" name="SalaryExpectationMax" class="form-control" step="500" value="@Model.SalaryExpectationMax.ToString("F0")" />
+                    </div>
+
+                    <!-- Career Preferences Card -->
+                    <div class="col-md-12">
+                        <div class="card border border-light shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-dark"><i class="bi bi-gear fs-4"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Career Preferences</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Your availability, relocation willingness, and preferred work models.</p>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-dark mb-1">Notice Period</label>
+                                    <select name="NoticePeriod" class="form-select px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" style="font-size: 0.9rem;">
+                                        <option value="Immediate" @(Model.NoticePeriod == "Immediate" ? "selected" : "")>Immediate</option>
+                                        <option value="1 Month" @(Model.NoticePeriod == "1 Month" ? "selected" : "")>1 Month</option>
+                                        <option value="2 Months" @(Model.NoticePeriod == "2 Months" ? "selected" : "")>2 Months</option>
+                                        <option value="3 Months" @(Model.NoticePeriod == "3 Months" ? "selected" : "")>3 Months</option>
+                                        <option value="Negotiable" @(Model.NoticePeriod == "Negotiable" ? "selected" : "")>Negotiable</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-dark mb-1">Willing to Relocate</label>
+                                    <select name="WillingToRelocate" class="form-select px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" style="font-size: 0.9rem;">
+                                        <option value="Yes" @(Model.WillingToRelocate == "Yes" ? "selected" : "")>Yes</option>
+                                        <option value="No" @(Model.WillingToRelocate == "No" ? "selected" : "")>No</option>
+                                        <option value="Negotiable" @(Model.WillingToRelocate == "Negotiable" ? "selected" : "")>Negotiable</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-dark mb-1">Preferred Work Type</label>
+                                    <select name="PreferredWorkType" class="form-select px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" style="font-size: 0.9rem;">
+                                        <option value="Remote" @(Model.PreferredWorkType == "Remote" ? "selected" : "")>Remote</option>
+                                        <option value="Hybrid" @(Model.PreferredWorkType == "Hybrid" ? "selected" : "")>Hybrid</option>
+                                        <option value="Contract" @(Model.PreferredWorkType == "Contract" ? "selected" : "")>Contract</option>
+                                        <option value="On-site" @(Model.PreferredWorkType == "On-site" ? "selected" : "")>On-site</option>
+                                        <option value="Full-time" @(Model.PreferredWorkType == "Full-time" ? "selected" : "")>Full-time</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact References Card -->
+                    <div class="col-md-12">
+                        <div class="card border border-light shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-dark"><i class="bi bi-people fs-4"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">References</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Professional contacts who can vouch for your work.</p>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Reference Name</label>
+                                    <input type="text" id="refNameInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. John Doe" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Company</label>
+                                    <input type="text" id="refCompanyInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. Acme Corporation" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Role / Relationship</label>
+                                    <input type="text" id="refRoleInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. Engineering Manager" style="font-size: 0.9rem;" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">Email / Contact Number</label>
+                                    <input type="text" id="refContactInput" class="form-control px-3 py-2 border-secondary border-opacity-10 rounded-3 shadow-none bg-light bg-opacity-10" placeholder="e.g. johndoe@company.com or 0123456789" style="font-size: 0.9rem;" />
+                                </div>
+                            </div>
+                            
+                            <div class="text-start mb-4">
+                                <button type="button" id="btnAddRef" class="btn btn-white border border-light-subtle px-4 py-2.5 small fw-bold text-dark rounded-3 d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem; border-color: rgba(226, 232, 240, 0.9) !important; background-color: #ffffff;">
+                                    <i class="bi bi-plus fs-5"></i> Add reference
+                                </button>
+                            </div>
+
+                            <!-- Dynamic References list -->
+                            <div id="RefListContainer" class="d-flex flex-column gap-2 mb-2">
+                                <!-- Cards will be rendered here -->
+                            </div>
+                            @Html.HiddenFor(m => m.References, new { id = "ReferencesHidden" })
+                        </div>
+                    </div>
+
+                    <div class="col-12 pt-3">
+                        <div class="visibility-card p-4 rounded-4 border-0 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-4">
+                                        <i class="bi bi-person-check-fill fs-3 text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-1">Discovery Hub Visibility</h5>
+                                        <p class="text-muted small mb-0">Hiring companies can find you and send direct interview invitations.</p>
+                                    </div>
+                                </div>
+                                <div class="form-check form-switch">
+                                    @Html.CheckBoxFor(m => m.IsVisible, new { @class = "form-check-input ms-0 custom-switch", style = "width: 3.5rem; height: 1.75rem; cursor: pointer;" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill shadow-lg fw-bold w-100 transition-up">
+                            <i class="bi bi-save2 me-2"></i> Update Career Profile
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Public Profile Preview Modal -->
+<div class="modal fade" id="profilePreviewModal" tabindex="-1" aria-labelledby="profilePreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-2xl rounded-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.3) !important;">
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-block p-2 bg-success bg-opacity-10 text-success rounded-circle small">
+                        <i class="bi bi-eye-fill"></i>
+                    </span>
+                    <h5 class="modal-title fw-bold text-dark" id="profilePreviewModalLabel">Public Profile Preview</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 pt-3">
+                <div class="alert alert-primary border-0 bg-primary bg-opacity-10 text-primary small rounded-3 mb-4">
+                    <i class="bi bi-info-circle-fill me-2"></i> This is exactly how verified companies see your profile card in the <b>ProSearch Discovery Hub</b>.
+                </div>
+
+                <!-- Preview Card mimicking Company/Discovery view -->
+                <div id="profileCardToPDF" class="card border-0 shadow-sm rounded-4 p-4" style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8) !important;">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <h3 class="fw-bold mb-0 text-dark">@Model.FirstName @Model.LastName</h3>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill small">98% Match</span>
+                            </div>
+                            <div class="mb-3">
+                                <p class="text-primary small mb-1 fw-bold">
+                                    <i class="bi bi-briefcase me-1"></i>@Model.Industry &bull; 
+                                    <i class="bi bi-geo-alt me-1"></i>@Model.Location
+                                </p>
+                                <p class="text-secondary small mb-1 fw-bold">
+                                    <i class="bi bi-clock-history me-1"></i>@(Model.ExperienceYears > 0 ? Model.ExperienceYears.ToString() + " Years Experience" : "Experience not specified")
+                                </p>
+                                <div class="d-flex flex-column gap-1 mt-2">
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-envelope me-1"></i>@Model.Email
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-telephone me-1"></i>@(string.IsNullOrEmpty(Model.ContactNumber) ? "No contact number added" : Model.ContactNumber)
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Skills -->
+                            <div class="mb-3">
+                                <label class="text-muted small d-block mb-1.5 fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Skills</label>
+                                <div class="d-flex flex-wrap gap-1.5">
+                                    @if (Model.SkillListRich != null && Model.SkillListRich.Any())
+                                    {
+                                        foreach (var skill in Model.SkillListRich)
+                                        {
+                                            <span class="badge bg-secondary bg-opacity-10 text-dark border border-secondary border-opacity-10 px-2.5 py-1.5 rounded-3">@skill.SkillName (@skill.Level &bull; @skill.Years yrs)</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small italic" style="font-style: italic;">No skills added yet.</span>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <!-- Education -->
+                            <div class="mb-3">
+                                <label class="text-muted small d-block mb-1.5 fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Education & Qualifications</label>
+                                @if (Model.QualificationList != null && Model.QualificationList.Any())
+                                {
+                                    <div class="d-flex flex-column gap-1.5">
+                                        @foreach (var edu in Model.QualificationList)
+                                        {
+                                            <div class="p-2 border border-light bg-light bg-opacity-50 rounded-3">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-dark small">@edu.Degree</span>
+                                                    <span class="text-primary small" style="font-size: 0.75rem;"><i class="bi bi-mortarboard me-1"></i>@edu.Institution &bull; <i class="bi bi-calendar3 me-1"></i>@edu.Year</span>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted small mb-0 italic" style="font-style: italic;">No qualifications listed.</p>
+                                }
+                            </div>
+
+                            <!-- Work Experience -->
+                            <div class="mb-3">
+                                <label class="text-muted small d-block mb-1.5 fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Work Experience History</label>
+                                @if (Model.WorkExperienceList != null && Model.WorkExperienceList.Any())
+                                {
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach (var exp in Model.WorkExperienceList)
+                                        {
+                                            <div class="p-2 border border-light bg-light bg-opacity-50 rounded-3">
+                                                <div class="d-flex justify-content-between align-items-start mb-0.5">
+                                                    <span class="fw-bold text-dark small">@exp.Role</span>
+                                                    <span class="text-primary small" style="font-size: 0.75rem;"><i class="bi bi-building me-1"></i>@exp.Company &bull; <i class="bi bi-calendar3 me-1"></i>@exp.Start - @exp.End</span>
+                                                </div>
+                                                @if (!string.IsNullOrEmpty(exp.Description))
+                                                {
+                                                    <p class="text-muted small mb-0" style="font-size: 0.8rem; line-height: 1.3;">@exp.Description</p>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted small mb-0 italic" style="font-style: italic;">No work experience listed.</p>
+                                }
+                            </div>
+
+                            <!-- References Section -->
+                            <div class="mb-0">
+                                <label class="text-muted small d-block mb-1.5 fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">References</label>
+                                @if (Model.ReferenceList != null && Model.ReferenceList.Any())
+                                {
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach (var refItem in Model.ReferenceList)
+                                        {
+                                            <div class="p-2 border border-light bg-light bg-opacity-50 rounded-3">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-dark small">@refItem.Name</span>
+                                                    <span class="text-primary small" style="font-size: 0.75rem;"><i class="bi bi-building me-1"></i>@refItem.Company &bull; <i class="bi bi-person-badge me-1"></i>@refItem.Role</span>
+                                                </div>
+                                                <div class="text-secondary small mt-1" style="font-size: 0.75rem; color: #4b5563 !important;"><i class="bi bi-telephone me-1"></i>@refItem.Contact</div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted small mb-0 italic" style="font-style: italic;">No references listed.</p>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 text-md-start mt-4 mt-md-0 border-start border-light ps-md-4 align-self-start">
+                            <div class="mb-4">
+                                <small class="text-muted d-block small text-uppercase fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Expected Salary</small>
+                                <span class="fw-bold fs-5 text-primary">@Model.SalaryExpectationMin.ToString("C0") - @Model.SalaryExpectationMax.ToString("C0")</span>
+                            </div>
+
+                            <!-- Career Preferences Sidebar -->
+                            <div class="mb-4">
+                                <small class="text-muted d-block small text-uppercase fw-bold mb-2.5" style="font-size: 0.65rem; letter-spacing: 0.5px;">Preferences</small>
+                                <div class="d-flex flex-column gap-2 small text-dark" style="font-size: 0.85rem;">
+                                    <div><i class="bi bi-clock me-2 text-primary"></i><b>Notice Period:</b> @(string.IsNullOrEmpty(Model.NoticePeriod) ? "Immediate" : Model.NoticePeriod)</div>
+                                    <div><i class="bi bi-geo me-2 text-primary"></i><b>Relocation:</b> @(string.IsNullOrEmpty(Model.WillingToRelocate) ? "No" : Model.WillingToRelocate)</div>
+                                    <div><i class="bi bi-laptop me-2 text-primary"></i><b>Preferred Work:</b> @(string.IsNullOrEmpty(Model.PreferredWorkType) ? "Remote" : Model.PreferredWorkType)</div>
+                                </div>
+                            </div>
+
+                            <div class="pdf-hide">
+                                <button type="button" id="btnDownloadPDF" class="btn btn-primary w-100 mb-2 py-2.5 rounded-3 d-flex align-items-center justify-content-center gap-2">
+                                    <i class="bi bi-file-earmark-pdf-fill"></i> Download CV to PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 justify-content-between">
+                <!-- Left: Share CV via Email -->
+                <div class="d-flex align-items-center gap-2 pdf-hide" style="max-width: 450px; width: 100%;">
+                    @Html.AntiForgeryToken()
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 border-secondary border-opacity-10 text-muted rounded-start-pill">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" id="shareRecipientEmail" class="form-control border-start-0 border-secondary border-opacity-10 px-3" placeholder="recipient@example.com" style="font-size: 0.9rem;" />
+                        <button type="button" id="btnShareEmail" class="btn btn-success rounded-end-pill px-4 fw-bold d-flex align-items-center gap-2" style="font-size: 0.9rem;">
+                            <i class="bi bi-send-fill"></i> Share CV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Close Button -->
+                <button type="button" class="btn btn-secondary px-4 py-2 rounded-pill pdf-hide" data-bs-dismiss="modal">Close Preview</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-up { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-up:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.4); }
+
+    .custom-switch:checked { background-color: #2563eb; border-color: #2563eb; }
+
+    .skill-chip, .edu-chip {
+        padding: 0.5rem 1rem;
+        background: #eef2ff;
+        color: #3730a3;
+        border: 1px solid rgba(79, 70, 229, 0.1);
+        border-radius: 12px;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    
+    .remove-chip {
+        cursor: pointer;
+        font-size: 1.2rem;
+        line-height: 1;
+        opacity: 0.5;
+        transition: all 0.2s;
+    }
+    .remove-chip:hover { opacity: 1; color: #ef4444; }
+
+    .visibility-card {
+        border: 1px solid rgba(37, 99, 235, 0.1) !important;
+        transition: transform 0.3s ease;
+    }
+    .visibility-card:hover { transform: scale(1.01); }
+</style>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Skill Management
+            let skills = [];
+            try {
+                const rawSkills = $('#SkillsHidden').val();
+                if (rawSkills) {
+                    if (rawSkills.trim().startsWith('[')) {
+                        skills = JSON.parse(rawSkills);
+                    } else {
+                        // Fallback from old comma-separated layout
+                        skills = rawSkills.split(',').filter(s => s.trim() !== "").map(s => ({
+                            SkillName: s.trim(),
+                            Level: "Intermediate",
+                            Years: "1"
+                        }));
+                    }
+                }
+            } catch(e) {
+                console.error("Failed to parse skills:", e);
+                skills = [];
+            }
+
+            function renderSkillEntries() {
+                $('#SkillListContainer').empty();
+                skills.forEach((entry, index) => {
+                    $('#SkillListContainer').append(`
+                        <div class="p-3 border border-secondary border-opacity-10 rounded-3 bg-white d-flex justify-content-between align-items-start shadow-sm animate__animated animate__fadeIn">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">${escapeHtml(entry.SkillName)}</h6>
+                                <p class="text-primary small mb-0 fw-bold">
+                                    <i class="bi bi-award me-1"></i>${escapeHtml(entry.Level)} &bull; 
+                                    <i class="bi bi-clock me-1"></i>${escapeHtml(entry.Years)} ${entry.Years == "1" ? "year" : "years"} exp
+                                </p>
+                            </div>
+                            <button type="button" class="btn-close remove-skill text-danger" data-index="${index}" style="font-size: 0.75rem; padding: 0.25rem;"></button>
+                        </div>
+                    `);
+                });
+
+                $('.remove-skill').click(function() {
+                    const idx = $(this).data('index');
+                    skills.splice(idx, 1);
+                    $('#SkillsHidden').val(JSON.stringify(skills));
+                    renderSkillEntries();
+                });
+            }
+
+            // Contact References Management
+            let references = [];
+            try {
+                const rawRefs = $('#ReferencesHidden').val();
+                references = rawRefs ? JSON.parse(rawRefs) : [];
+            } catch(e) {
+                console.error("Failed to parse references:", e);
+                references = [];
+            }
+
+            function renderReferenceEntries() {
+                $('#RefListContainer').empty();
+                references.forEach((entry, index) => {
+                    $('#RefListContainer').append(`
+                        <div class="p-3 border border-secondary border-opacity-10 rounded-3 bg-white d-flex justify-content-between align-items-start shadow-sm animate__animated animate__fadeIn">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">${escapeHtml(entry.Name)}</h6>
+                                <p class="text-primary small mb-1 fw-bold">
+                                    <i class="bi bi-building me-1"></i>${escapeHtml(entry.Company)} &bull; 
+                                    <i class="bi bi-person-badge me-1"></i>${escapeHtml(entry.Role)}
+                                </p>
+                                <p class="text-secondary small mb-0"><i class="bi bi-telephone me-1"></i>${escapeHtml(entry.Contact)}</p>
+                            </div>
+                            <button type="button" class="btn-close remove-ref text-danger" data-index="${index}" style="font-size: 0.75rem; padding: 0.25rem;"></button>
+                        </div>
+                    `);
+                });
+
+                $('.remove-ref').click(function() {
+                    const idx = $(this).data('index');
+                    references.splice(idx, 1);
+                    $('#ReferencesHidden').val(JSON.stringify(references));
+                    renderReferenceEntries();
+                });
+            }
+
+            // Qualifications Management
+            let qualifications = [];
+            try {
+                const rawEdu = $('#EduHidden').val();
+                if (rawEdu) {
+                    if (rawEdu.trim().startsWith('[')) {
+                        qualifications = JSON.parse(rawEdu);
+                    } else {
+                        // Fallback from old comma-separated layout
+                        qualifications = rawEdu.split(',').filter(e => e.trim() !== "").map(e => ({
+                            Degree: e.trim(),
+                            Institution: "Not specified",
+                            Year: "N/A"
+                        }));
+                    }
+                }
+            } catch(e) {
+                console.error("Failed to parse qualifications:", e);
+                qualifications = [];
+            }
+
+            function renderQualificationEntries() {
+                $('#EduListContainer').empty();
+                qualifications.forEach((entry, index) => {
+                    $('#EduListContainer').append(`
+                        <div class="p-3 border border-secondary border-opacity-10 rounded-3 bg-white d-flex justify-content-between align-items-start shadow-sm animate__animated animate__fadeIn">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">${escapeHtml(entry.Degree)}</h6>
+                                <p class="text-primary small mb-0 fw-bold">
+                                    <i class="bi bi-mortarboard me-1"></i>${escapeHtml(entry.Institution)} &bull; 
+                                    <i class="bi bi-calendar3 me-1"></i>${escapeHtml(entry.Year)}
+                                </p>
+                            </div>
+                            <button type="button" class="btn-close remove-edu text-danger" data-index="${index}" style="font-size: 0.75rem; padding: 0.25rem;"></button>
+                        </div>
+                    `);
+                });
+
+                $('.remove-edu').click(function() {
+                    const idx = $(this).data('index');
+                    qualifications.splice(idx, 1);
+                    $('#EduHidden').val(JSON.stringify(qualifications));
+                    renderQualificationEntries();
+                });
+            }
+
+            // Work Experience Management
+            let workExp = [];
+            try {
+                const rawWork = $('#WorkExperienceHidden').val();
+                workExp = rawWork ? JSON.parse(rawWork) : [];
+            } catch(e) {
+                console.error("Failed to parse work experience:", e);
+                workExp = [];
+            }
+
+            function renderWorkEntries() {
+                $('#WorkListContainer').empty();
+                workExp.forEach((entry, index) => {
+                    $('#WorkListContainer').append(`
+                        <div class="p-3 border border-secondary border-opacity-10 rounded-3 bg-white d-flex justify-content-between align-items-start shadow-sm animate__animated animate__fadeIn">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark">${escapeHtml(entry.Role)}</h6>
+                                <p class="text-primary small mb-1 fw-bold">
+                                    <i class="bi bi-building me-1"></i>${escapeHtml(entry.Company)} &bull; 
+                                    <i class="bi bi-calendar3 me-1"></i>${escapeHtml(entry.Start)} - ${escapeHtml(entry.End)}
+                                </p>
+                                <p class="text-secondary small mb-0">${escapeHtml(entry.Description || 'No description provided.')}</p>
+                            </div>
+                            <button type="button" class="btn-close remove-work text-danger" data-index="${index}" style="font-size: 0.75rem; padding: 0.25rem;"></button>
+                        </div>
+                    `);
+                });
+
+                $('.remove-work').click(function() {
+                    const idx = $(this).data('index');
+                    workExp.splice(idx, 1);
+                    $('#WorkExperienceHidden').val(JSON.stringify(workExp));
+                    renderWorkEntries();
+                });
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                return text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            renderSkillEntries();
+            renderQualificationEntries();
+            renderWorkEntries();
+            renderReferenceEntries();
+
+            // Add Skill Click Handler
+            $('#btnAddSkill').click(function() {
+                const name = $('#skillNameInput').val().trim();
+                const level = $('#skillLevelInput').val();
+                const years = $('#skillYearsInput').val().trim();
+
+                if (!name || !years) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Required Fields', 'Please enter a Skill Name and Years of Experience.', 'warning');
+                    } else {
+                        alert('Please enter a Skill Name and Years of Experience.');
+                    }
+                    return;
+                }
+
+                skills.push({
+                    SkillName: name,
+                    Level: level,
+                    Years: years
+                });
+
+                $('#SkillsHidden').val(JSON.stringify(skills));
+
+                // Clear fields
+                $('#skillNameInput').val('');
+                $('#skillYearsInput').val('');
+
+                renderSkillEntries();
+            });
+
+            // Add Reference Click Handler
+            $('#btnAddRef').click(function() {
+                const name = $('#refNameInput').val().trim();
+                const company = $('#refCompanyInput').val().trim();
+                const role = $('#refRoleInput').val().trim();
+                const contact = $('#refContactInput').val().trim();
+
+                if (!name || !company || !role || !contact) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Required Fields', 'Please fill in Reference Name, Company, Role, and Contact.', 'warning');
+                    } else {
+                        alert('Please fill in Reference Name, Company, Role, and Contact.');
+                    }
+                    return;
+                }
+
+                references.push({
+                    Name: name,
+                    Company: company,
+                    Role: role,
+                    Contact: contact
+                });
+
+                $('#ReferencesHidden').val(JSON.stringify(references));
+
+                // Clear fields
+                $('#refNameInput').val('');
+                $('#refCompanyInput').val('');
+                $('#refRoleInput').val('');
+                $('#refContactInput').val('');
+
+                renderReferenceEntries();
+            });
+
+            // Add Qualification Click Handler
+            $('#btnAddEdu').click(function() {
+                const degree = $('#eduDegree').val().trim();
+                const institution = $('#eduInstitution').val().trim();
+                const year = $('#eduYear').val().trim();
+
+                if (!degree || !institution || !year) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Required Fields', 'Please fill in Degree/Certification, Institution, and Year.', 'warning');
+                    } else {
+                        alert('Please fill in Degree/Certification, Institution, and Year.');
+                    }
+                    return;
+                }
+
+                qualifications.push({
+                    Degree: degree,
+                    Institution: institution,
+                    Year: year
+                });
+
+                $('#EduHidden').val(JSON.stringify(qualifications));
+
+                // Clear fields
+                $('#eduDegree').val('');
+                $('#eduInstitution').val('');
+                $('#eduYear').val('');
+
+                renderQualificationEntries();
+            });
+
+            // Add Work Experience Click Handler
+            $('#btnAddWork').click(function() {
+                const role = $('#workRole').val().trim();
+                const company = $('#workCompany').val().trim();
+                const start = $('#workStart').val().trim();
+                const end = $('#workEnd').val().trim();
+                const desc = $('#workDescription').val().trim();
+
+                if (!role || !company || !start || !end) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Required Fields', 'Please fill in Role, Company, Start Date, and End Date.', 'warning');
+                    } else {
+                        alert('Please fill in Role, Company, Start Date, and End Date.');
+                    }
+                    return;
+                }
+
+                workExp.push({
+                    Role: role,
+                    Company: company,
+                    Start: start,
+                    End: end,
+                    Description: desc
+                });
+
+                $('#WorkExperienceHidden').val(JSON.stringify(workExp));
+
+                // Clear fields
+                $('#workRole').val('');
+                $('#workCompany').val('');
+                $('#workStart').val('');
+                $('#workEnd').val('');
+                $('#workDescription').val('');
+
+                renderWorkEntries();
+            });
+
+            $('#btnViewPublic').click(function(e) {
+                e.preventDefault();
+                $('#profilePreviewModal').modal('show');
+            });
+
+            $('#btnDownloadPDF').click(function(e) {
+                e.preventDefault();
+                
+                const btn = $(this);
+                const originalHtml = btn.html();
+                
+                // Show loading state
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Generating PDF...');
+                
+                // Temporarily hide interactive elements during capture
+                $('.pdf-hide').hide();
+                
+                const element = document.getElementById('profileCardToPDF');
+                
+                // Configure PDF export properties
+                const opt = {
+                    margin:       [10, 10, 10, 10],
+                    filename:     'ProSearch_CV_@(Model.FirstName.Replace(" ", "_"))_@(Model.LastName.Replace(" ", "_")).pdf',
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, logging: false },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                };
+                
+                // Convert card element to landscape A4 PDF and save
+                html2pdf().set(opt).from(element).save().then(function() {
+                    $('.pdf-hide').show();
+                    btn.prop('disabled', false).html(originalHtml);
+                }).catch(function(err) {
+                    console.error("PDF Export Error: ", err);
+                    $('.pdf-hide').show();
+                    btn.prop('disabled', false).html(originalHtml);
+                });
+            });
+
+            $('#btnShareEmail').click(function(e) {
+                e.preventDefault();
+                
+                const recipientEmail = $('#shareRecipientEmail').val().trim();
+                if (!recipientEmail || !/^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(recipientEmail)) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Validation Error', 'Please enter a valid recipient email address.', 'warning');
+                    } else {
+                        alert('Please enter a valid recipient email address.');
+                    }
+                    return;
+                }
+                
+                const btn = $(this);
+                const originalHtml = btn.html();
+                
+                // Show loading state
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Sharing...');
+                
+                // Temporarily hide interactive elements during capture
+                $('.pdf-hide').hide();
+                
+                const element = document.getElementById('profileCardToPDF');
+                
+                // Configure PDF export properties
+                const opt = {
+                    margin:       [10, 10, 10, 10],
+                    filename:     'ProSearch_CV_@(Model.FirstName.Replace(" ", "_"))_@(Model.LastName.Replace(" ", "_")).pdf',
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, logging: false },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                };
+                
+                // Convert card element to PDF as base64 string
+                html2pdf().set(opt).from(element).output('datauristring').then(function(pdfBase64) {
+                    const base64Data = pdfBase64.split(',')[1];
+                    
+                    // Post to server
+                    $.post('@Url.Action("ShareProfileEmail", "Candidate")', {
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                        recipientEmail: recipientEmail,
+                        pdfBase64: base64Data
+                    }, function(response) {
+                        // Restore UI
+                        $('.pdf-hide').show();
+                        btn.prop('disabled', false).html(originalHtml);
+                        
+                        if (response.success) {
+                            $('#shareRecipientEmail').val('');
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Shared!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    confirmButtonColor: '#2563eb'
+                                });
+                            } else {
+                                alert(response.message);
+                            }
+                        } else {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire('Error', response.message, 'error');
+                            } else {
+                                alert("Error: " + response.message);
+                            }
+                        }
+                    });
+                }).catch(function(err) {
+                    console.error("PDF Share Error: ", err);
+                    $('.pdf-hide').show();
+                    btn.prop('disabled', false).html(originalHtml);
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "Privacy Policy - ProSearch";
+}
+
+<div class="row justify-content-center my-5 animate-fade-in">
+    <div class="col-lg-10 col-xl-9">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary p-3 rounded-circle mb-3 shadow-sm" style="width: 72px; height: 72px;">
+                <i class="bi bi-shield-lock-fill fs-2"></i>
+            </div>
+            <h2 class="display-5 fw-bold text-dark mb-2" style="letter-spacing: -1.5px;">Privacy Policy</h2>
+            <p class="text-muted fs-5">How we secure, handle, and respect your personal information.</p>
+        </div>
+
+        <div class="glass-card shadow-xl border-0 p-5 bg-white rounded-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 start-0 w-100 bg-primary" style="height: 6px;"></div>
+
+            <div class="prose text-secondary" style="line-height: 1.7;">
+                <p class="lead mb-4">At ProSearch, we are fully committed to protecting the privacy and security of our candidates and companies. This Privacy Policy details how we collect, process, and safeguard your data in compliance with the Protection of Personal Information Act (POPIA) of South Africa.</p>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">1. Information We Collect</h4>
+                <p>We collect personal information necessary to offer secure reverse recruitment services, including:</p>
+                <ul>
+                    <li><strong>Candidate Information:</strong> Name, email address, contact numbers, geographical location, education qualifications, employment history, technical skills, and uploaded CV files.</li>
+                    <li><strong>Company Information:</strong> Business registration details, company name, representative name, business contact details, and vetting credentials.</li>
+                </ul>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">2. How Your Data is Used</h4>
+                <p>All collected data is utilized strictly for professional connection and platform utility:</p>
+                <ul>
+                    <li>Auto-populating career profile dashboards to reduce CV creation overhead.</li>
+                    <li>Displaying candidate qualification matrices in our secure **Discovery Hub** to verified and vetted employers.</li>
+                    <li>Sending pre-approved interview invitations and salary package notifications directly to you.</li>
+                </ul>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">3. Privacy Control & Anonymity</h4>
+                <p>ProSearch places you in complete control of your visibility:</p>
+                <ul>
+                    <li>Candidates can toggle their **Discovery Hub Visibility** to active or inactive instantly from their Profile Settings.</li>
+                    <li>Your full contact details and CV files are only shared when you choose to accept a vetted company's direct interview invitation.</li>
+                </ul>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">4. Data Security</h4>
+                <p>We employ robust enterprise-grade security protocols to protect your files and data transmission. We restrict access to personal details to vetted personnel and verified corporate clients only.</p>
+
+                <hr class="my-4 border-light opacity-50">
+
+                <p class="small text-muted mb-0">Last updated: @DateTime.Now.ToString("MMMM yyyy"). If you have any inquiries regarding data protection, please contact the administrator via our <a href="@Url.Action("Contact", "Home")" class="text-primary text-decoration-underline">Contact Page</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>

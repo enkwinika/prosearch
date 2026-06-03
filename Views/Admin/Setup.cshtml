@@ -1,0 +1,73 @@
+@{
+    ViewBag.Title = "Database Setup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="fas fa-database me-2"></i>Database Maintenance</h4>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <div class="display-1 text-primary mb-3">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <h3>System Synchronization</h3>
+                        <p class="text-muted">Use this tool to synchronize your database schema with the latest model updates (e.g., adding IsBlocked, ContactPerson columns).</p>
+                    </div>
+
+                    <div id="statusMessage" class="alert d-none mb-4" role="alert"></div>
+
+                    <div class="d-grid gap-2">
+                        <button id="btnMigrate" class="btn btn-primary btn-lg py-3 rounded-pill shadow-sm">
+                            <i class="fas fa-play me-2"></i>Run Database Migration
+                        </button>
+                    </div>
+                </div>
+                <div class="card-footer bg-light p-3 text-center">
+                    <small class="text-muted">This action will safely add missing columns without deleting any existing data.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#btnMigrate').click(function () {
+                const btn = $(this);
+                const status = $('#statusMessage');
+                
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Processing Migration...');
+                status.addClass('d-none').removeClass('alert-success alert-danger');
+
+                $.ajax({
+                    url: '@Url.Action("RunMigration", "Admin")',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            status.removeClass('d-none').addClass('alert-success').text(response.message);
+                            btn.html('<i class="fas fa-check me-2"></i>Migration Complete').addClass('btn-success').removeClass('btn-primary');
+                        } else {
+                            status.removeClass('d-none').addClass('alert-danger').text(response.message);
+                            btn.prop('disabled', false).html('<i class="fas fa-play me-2"></i>Retry Migration');
+                        }
+                    },
+                    error: function () {
+                        status.removeClass('d-none').addClass('alert-danger').text("A server error occurred during migration.");
+                        btn.prop('disabled', false).html('<i class="fas fa-play me-2"></i>Retry Migration');
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+@Html.AntiForgeryToken()

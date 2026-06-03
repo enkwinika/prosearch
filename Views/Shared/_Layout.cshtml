@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - ProSearch</title>
+    <link rel="icon" type="image/png" href="~/Content/images/favicon.png" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 0.85rem 0;
+            transition: all 0.3s ease;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: #475569 !important;
+            padding: 0.6rem 1.25rem !important;
+            transition: all 0.2s ease;
+            border-radius: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: var(--primary) !important;
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+
+        .btn {
+            border-radius: 0.85rem;
+            padding: 0.75rem 1.75rem;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            border: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .form-control {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            background-color: #fcfdfe;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            background-color: #fff;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 4rem 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Animations */
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="@Url.Action("Index", "Home")">
+                <img src="~/Content/images/prosearch_logo.png" alt="ProSearch Logo" height="32" class="me-2 rounded shadow-sm" style="object-fit: cover;" />
+                ProSearch
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    @if (Session["UserId"] == null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Home")">Home</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-outline-primary px-4" href="@Url.Action("Login", "Auth")">Login</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary px-4" href="@Url.Action("RegisterCandidate", "Auth")">Join Free</a>
+                        </li>
+                    }
+                    else
+                    {
+                        string role = Session["Role"] != null ? Session["Role"].ToString() : "";
+
+                        if (role == "Candidate")
+                        {
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Dashboard", "Candidate")">Dashboard</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" href="@Url.Action("Invitations", "Candidate")">
+                                    Invitations
+                                    @if (ViewBag.InvitationCount != null && (int)ViewBag.InvitationCount > 0)
+                                    {
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                            @ViewBag.InvitationCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("MyProfile", "Candidate")">Profile</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" href="@Url.Action("Documents", "Candidate")">
+                                    Document Upload
+                                    @if (ViewBag.DocumentCount != null && (int)ViewBag.DocumentCount > 0)
+                                    {
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.65rem;">
+                                            @ViewBag.DocumentCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                        else if (role == "Company")
+                        {
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Dashboard", "Company")">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Discovery", "Company")">Discovery</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("MyCompany", "Company")">Company</a></li>
+                        }
+                        else if (role == "Admin")
+                        {
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Dashboard", "Admin")">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Users", "Admin")">Talent</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("Companies", "Admin")">Companies</a></li>
+                            <li class="nav-item"><a class="nav-link text-warning" href="@Url.Action("Setup", "Admin")"><i class="bi bi-gear-fill me-1"></i>Sync</a></li>
+                        }
+
+                        <li class="nav-item ms-lg-4">
+                            <a class="btn btn-outline-danger btn-sm px-3" href="@Url.Action("Logout", "Auth")">Logout</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 mt-2">
+        <script>
+            function showSystemNotification(title, message) {
+                if (!("Notification" in window)) {
+                    console.log("System notifications not supported: " + message);
+                    return;
+                }
+                if (Notification.permission === "granted") {
+                    new Notification(title, { body: message });
+                } else if (Notification.permission !== "denied") {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === "granted") {
+                            new Notification(title, { body: message });
+                        }
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                // Request notification permission quietly on page load if default
+                if ("Notification" in window && Notification.permission === "default") {
+                    Notification.requestPermission();
+                }
+
+                @if (TempData["Success"] != null)
+                {
+                    <text>
+                    showSystemNotification("Success", '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["Success"].ToString()))');
+                    </text>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <text>
+                    showSystemNotification("Error", '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["Error"].ToString()))');
+                    </text>
+                }
+            });
+        </script>
+
+        @RenderBody()
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 fw-bold">&copy; @DateTime.Now.Year ProSearch. Built for professionals.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <a href="@Url.Action("Privacy", "Home")" class="text-secondary text-decoration-none mx-2 small">Privacy</a>
+                    <a href="@Url.Action("Terms", "Home")" class="text-secondary text-decoration-none mx-2 small">Terms</a>
+                    <a href="@Url.Action("Contact", "Home")" class="text-secondary text-decoration-none mx-2 small">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

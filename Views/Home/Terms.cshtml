@@ -1,0 +1,48 @@
+@{
+    ViewBag.Title = "Terms of Service - ProSearch";
+}
+
+<div class="row justify-content-center my-5 animate-fade-in">
+    <div class="col-lg-10 col-xl-9">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary p-3 rounded-circle mb-3 shadow-sm" style="width: 72px; height: 72px;">
+                <i class="bi bi-file-earmark-text-fill fs-2"></i>
+            </div>
+            <h2 class="display-5 fw-bold text-dark mb-2" style="letter-spacing: -1.5px;">Terms of Service</h2>
+            <p class="text-muted fs-5">Rules, roles, and conditions of utilizing the ProSearch platform.</p>
+        </div>
+
+        <div class="glass-card shadow-xl border-0 p-5 bg-white rounded-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 start-0 w-100 bg-primary" style="height: 6px;"></div>
+
+            <div class="prose text-secondary" style="line-height: 1.7;">
+                <p class="lead mb-4">Welcome to ProSearch. By registering a profile or company account on our platform, you agree to comply with and be bound by the following Terms of Service.</p>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">1. Platform Services</h4>
+                <p>ProSearch is a reverse recruitment marketplace connecting South African talent with verified local companies. We provide career profile creation, CV parsing, profile exposure in our **Discovery Hub**, and secure communication lines.</p>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">2. User Accounts & Registration</h4>
+                <ul>
+                    <li>Users must provide accurate, legitimate, and current credentials during registration.</li>
+                    <li>Candidates must only upload their own CV files and possess the legal right to work in the Republic of South Africa.</li>
+                    <li>Companies must pass our manual administrative vetting process and verify their corporate email before gaining search access.</li>
+                </ul>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">3. Code of Conduct</h4>
+                <p>To preserve a secure and professional marketplace environment:</p>
+                <ul>
+                    <li>No spamming, advertising, or soliciting of services outside hiring processes is allowed.</li>
+                    <li>All pricing, salaries, and expected packages must be represented transparently in South African Rands (R / ZAR).</li>
+                    <li>Any abusive behavior or harassment will lead to immediate profile termination without notice.</li>
+                </ul>
+
+                <h4 class="fw-bold text-dark mt-4 mb-3">4. Vetting & Verification</h4>
+                <p>The ProSearch administrator reserves the right to deny or suspend any company registration that fails verification processes or violates terms of conduct, ensuring a premium hiring ecosystem for all talent.</p>
+
+                <hr class="my-4 border-light opacity-50">
+
+                <p class="small text-muted mb-0">Last updated: @DateTime.Now.ToString("MMMM yyyy"). If you have any inquiries regarding these terms, please contact the administrator via our <a href="@Url.Action("Contact", "Home")" class="text-primary text-decoration-underline">Contact Page</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
