@@ -54,3 +54,9 @@ This file serves as a continuous record of recent architectural and feature chan
   - **Candidate Registration:** Triggers inside `RegisterCandidate` action of `AuthController.cs` after the user is added to the database. Includes candidate's full name and email.
   - **Company Registration:** Triggers inside `RegisterCompany` action of `AuthController.cs` after the business model is saved. Includes company name and email.
   - **Execution Architecture:** Both notification workflows run in non-blocking background threads (`Task.Run`) to keep the user-facing registration flow instantaneous.
+
+## 7. Version Control System & GitHub Integration
+- **Git Initialization:** Set up Git version control locally in the [CareerHub](file:///c:/Users/enkwi/source/repos/CareerHub) project root.
+- **Ignore Strategy:** Configured a tailored [.gitignore](file:///c:/Users/enkwi/source/repos/CareerHub/.gitignore) specifying exclusions for compiler/build outputs (`bin/`, `obj/`), Visual Studio state directories (`.vs/`), NuGet files (`packages/`, `nuget.exe`), and environment-specific/temporary folders to protect secrets and maintain codebase hygiene.
+- **Remote Integration:** Linked the repository to GitHub at `https://github.com/enkwinika/prosearch.git`.
+- **First Publish:** Staged all active codebase source files and successfully pushed the codebase to the remote `main` branch.
